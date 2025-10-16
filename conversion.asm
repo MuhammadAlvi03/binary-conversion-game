@@ -28,6 +28,15 @@ binary_to_int:
 
 
 int_to_binary:
+    # $a0 arg register will hold an integer value
+    add $t0, $t0, $a0
+
+    # output
+    addi $v0, 11
+    syscall
+    
+
+
 
 
 
