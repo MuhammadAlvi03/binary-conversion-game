@@ -50,7 +50,6 @@ binary_to_int:
 
 
 # validates and converts integer (0-255) in $a0 to an 8-bit binary string
-# binary string stored in
 # returns binary string address in $v0
 # returns -1 on error
 int_to_binary:
