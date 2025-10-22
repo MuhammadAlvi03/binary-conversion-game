@@ -14,14 +14,16 @@ int_to_binary_buffer:   .space 9    # reserves 9 bytes of space for binary strin
 binary_to_int:
     li   $v0, 0              # accumulator
     addi $a0, $a0, -1        # pre-decrement byte pointer so that loop can increment
-    li   $t1, '1'            # value used to compare ASCII value of '1'
-    li   $t2, '0'            # value used to compare ASCII value of '0'
+    li   $t1, '1'            # ASCII value of '1'
+    li   $t2, '0'            # ASCII value of '0'
+    li   $t4, 10             # ASCII value of '\n'
     li   $t3, 0              # tracks how many digits have been read
 
     binary_to_int_loop:
         addi $a0, $a0, 1                             # increment byte pointer
         lbu  $t0, 0($a0)                             # loads one byte (one char) from input string stored in $a0
-        beq  $t0, $zero, binary_to_int_done          # if $t0 == '\0' we are finished
+        beq  $t0, $zero, binary_to_int_done          # if $t0 == '\0' done
+        beq $t0, $t4, binary_to_int_done             # if $t0 == '\n' done
         addi $t3, $t3, 1                             # increment digit counter
         sll  $v0, $v0, 1                             # v0 *= 2
 
