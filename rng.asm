@@ -11,7 +11,7 @@ generate_int:
     syscall
     move $a1, $a0   # $a1 = $a0
     
-    li  $v0, 40     # set seed (seed in $a0)
+    li  $v0, 40     # set giseed (seed in $a0)
     syscall
 
     li  $v0, 42     # random int syscall, result in $a0
