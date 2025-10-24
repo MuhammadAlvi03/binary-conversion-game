@@ -1,0 +1,6 @@
+.include "main.asm"
+.include "conversion.asm"
+.include "rng.asm"
+.include "input.asm"
+.include "level.asm"
+.include "display.asm"
