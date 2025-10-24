@@ -1,4 +1,4 @@
-# converts and validates:  binary -> decimal
+# converts and validates:  binary -> decimal and decimal -> binary
 
 .data
 int_to_binary_buffer:   .space 9    # reserves 9 bytes of space for binary string
