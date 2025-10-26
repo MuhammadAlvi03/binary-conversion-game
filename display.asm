@@ -1,8 +1,121 @@
 # displays what user needs to see
 .data
-
+blank_binary: .asciiz "_ _ _ _ _ _ _ _ | "
+blank_decimal: .asciiz "| _ \n"
+level_prompt: .asciiz "Level: "
+start_prompt: .asciiz "Welcome to the Binary Conversion Game\nPress Enter to start.\n"
 
 .text
+.globl display_level
+.globl print_bin_line
+.globl display_start_prompt
 
-read_line:
+# prints all incomplete lines for level top to bottom
+display_level:
+    addi $sp, $sp, -4
+    sw  $ra, 0($sp)
+
+    li  $v0, 4                  # print string syscall
+    la  $a0, level_prompt       # $a0 = "Level: "
+    syscall
+    li  $v0, 1                  # print int syscall
+    la  $t4, current_level      
+    lw  $a0, 0($t4)             # $a0 = current level
+    syscall
+    li  $v0, 11                 # print char syscall
+    li  $a0, 10                 # ASCII for '\n'
+    syscall
+
+    la  $t0, line_count
+    lw  $t1, 0($t0)         # $t1 = line count
+    li  $t2, -1             # $t2 = i
+
+    display_level_loop:
+        addi $t2, $t2, 1                    # i++
+        beq $t2, $t1, display_level_done    # if i == line count, done
+
+        move $a0, $t2                       # index in $a0 to call get_line function
+        jal get_line                        # gets attributes of line
+                                            # $v0 = VALUE, $v1 = MODE, $a1 = COMPLETED
+        bne $a1, $zero, display_level_loop  # if COMPLETED == 1, go to next line
+        beq $v1, $zero, display_dec_to_bin  # if MODE == 0, go to dec to bin printer
+
+        display_bin_to_dec:                 # MODE = 1, bin to dec
+            move $a0, $v0                   # $a0 = $v0 = VALUE
+            jal int_to_binary               # $v0 = address of string
+            move $a0, $v0
+            jal print_bin_line              # print binary string
+            li  $v0, 4                      # print string syscall
+            la  $a0, blank_decimal          # print blank
+            syscall
+            j display_level_loop
+
+        display_dec_to_bin:                 # MODE = 0, dec to bin
+            move $t3, $v0                   # $t3 = VALUE
+            li  $v0, 4                      # print string syscall
+            la  $a0, blank_binary
+            syscall
+            li  $v0, 1                      # print int syscall
+            move $a0, $t3
+            syscall
+
+            li $v0, 11
+            li $a0, 10                      # ASCII code of '\n'
+            syscall
+            j display_level_loop
+        
+        display_level_done:
+            lw  $ra, 0($sp)
+            addi $sp, $sp, 4
+            jr  $ra
+
+
+# $a0 = address of binary string
+# prints binary string with spaces after each bit
+print_bin_line:
+    addi $sp, $sp, -8
+    sw  $ra, 0($sp)
+    sw  $a0, 4($sp)
+
+    li $t0, 0                           # $t0 = i
+
+    print_bin_line_loop:    
+        beq $t0, 8, print_bin_done      # if i == 8, done
+
+        lw  $t1, 4($sp)                 # $t1 = base address of string
+        addu $t2, $t1, $t0              # $t2 = address of string[i]
+        lbu $t3, 0($t2)                 # $t3 = string[i]
+
+        li  $v0, 11                     # print char syscall
+        move $a0, $t3                   # $a0 = string[i]
+        syscall
+        li  $v0, 11
+        li  $a0, 32                     # ASCII code of ' '
+        syscall
+
+        addi $t0, $t0, 1
+        j   print_bin_line_loop
+
+    print_bin_done:
+        lw  $ra, 0($sp)
+        addi $sp, $sp, 8
+        jr  $ra
+    
+
+
+
+display_start_prompt:
+    li  $v0, 4
+    la  $a0, start_prompt
+    syscall
+    jr $ra
+
+
+# example level display
+# Level: 3
+# _ _ _ _ _ _ _ _ | 225  
+# 1 1 1 1 1 1 1 1 | _ 
+# _ _ _ _ _ _ _ _ | 23
+
+# 1 1 1 1 1 0 0 1 | _       # active line
 
