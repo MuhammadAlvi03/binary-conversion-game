@@ -7,7 +7,7 @@
 .eqv LINE_SIZE, 12
 .eqv MAX_LINES, 10
 
-line_table: .space LINE_SIZE * MAX_LINES    # table that will be used for all levels
+line_table: .space 120    # table that will be used for all levels
 line_count: .word 0
 line_remaining: .word 0
 current_level: .word 0
