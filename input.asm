@@ -3,17 +3,15 @@
 input_buffer:   .space 10   # 8 chars and '\n\0'
 
 .text
-.globl get_input_int
 .globl get_input_string
 .globl start_game
-.globl clear_input_buffer
 
-# reads user input as integer
-# returns integer in $v0
-get_input_int:
-    li  $v0, 5      # read integer syscall
-    syscall
-    jr  $ra
+# # reads user input as integer
+# # returns integer in $v0
+# get_input_int:
+#     li  $v0, 5      # read integer syscall
+#     syscall
+#     jr  $ra
 
 
 # reads user input as string
@@ -41,16 +39,3 @@ start_game:
     lw  $ra, 0($sp)
     addi $sp, $sp, 4
     jr $ra
-
-
-# reads chars until newline to clear input buffer
-clear_input_buffer:
-    li  $v0, 12             #  read char syscall
-    clear_buffer_loop:
-        syscall                             # $v0 = input char
-        li  $t0, 10                         # ASCII for '\n'
-        beq $v0, $t0, clear_buffer_done     # if $v0 = '\n', done
-        j clear_buffer_loop
-    
-    clear_buffer_done:
-        jr $ra
