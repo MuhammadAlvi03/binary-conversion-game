@@ -7,10 +7,16 @@
 .eqv LINE_SIZE, 12
 .eqv MAX_LINES, 10
 
+.align 2                  # ensures word alignment
 line_table: .space 120    # table that will be used for all levels
 line_count: .word 0
 line_remaining: .word 0
 current_level: .word 0
+
+.globl line_table
+.globl line_count
+.globl line_remaining
+.globl current_level
 
 .text
 .globl generate_level
@@ -39,15 +45,16 @@ generate_level:
     gen_level_loop:
         beq $t0, $t1, gen_level_done        # if i == level, done
 
-        la  $t2, line_table                 # $t2 = ptr to base address of line_table
-        li  $t5, LINE_SIZE                  # $t5 = line size (12)
-        mul $t3, $t0, $t5                   # $t3 = i * 12 (offset)
-        addu $t4, $t3, $t2                  # $t4 = ptr to line_table[i]
-
         jal generate_int
         move $t6, $v0                       # $t6 = VALUE (0-255)
         jal generate_int
         andi $t7, $v0, 1                    # MODE = (0 or 1)
+        
+        la  $t2, line_table                 # $t2 = ptr to base address of line_table
+        li  $t5, LINE_SIZE                  # $t5 = line size (12)
+        mul $t3, $t0, $t5                   # $t3 = i * 12 (offset)
+        addu $t4, $t2, $t3                  # $t4 = ptr to line_table[i]
+
 
         sw  $t6, VALUE_OFFSET($t4)          # line[i].VALUE = $t6
         sw  $t7, MODE_OFFSET($t4)           # line[i].MODE = $t7
@@ -72,14 +79,13 @@ get_line:
     la  $t0, line_table
     li  $t1, LINE_SIZE          # $t1 = LINE_SIZE = 12
     mul $t2, $a0, $t1           # $t2 = offset = i * LINE_SIZE
-    addu $t3, $t2, $t0          # $t3 = ptr to line[i]
+    addu $t3, $t0, $t2          # $t3 = ptr to line[i]
 
     lw  $v0, VALUE_OFFSET($t3)  # $v0 = VALUE
     lw  $v1, MODE_OFFSET($t3)  # $v1 = MODE
     lw  $a1, COMPLETED_OFFSET($t3)  # $a1 = COMPLETED
 
     jr $ra
-
 
 # gets the index of the current line that user is solving
 # returns index in $v0
@@ -102,7 +108,7 @@ set_line_complete:
     la $t1, line_table      
     li $t2, LINE_SIZE
     mul $t3, $t0, $t2
-    addu $t4, $t3, $t1          # $t4 = ptr to line[i]
+    addu $t4, $t1, $t3          # $t4 = ptr to line[i]
 
     li  $t5, 1
     sw  $t5, COMPLETED_OFFSET($t4)  # update COMPLETED = 1
