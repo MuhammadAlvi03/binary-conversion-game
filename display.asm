@@ -4,11 +4,18 @@ blank_binary: .asciiz "_ _ _ _ _ _ _ _ | "
 blank_decimal: .asciiz "| _ \n"
 level_prompt: .asciiz "Level: "
 start_prompt: .asciiz "Welcome to the Binary Conversion Game\nPress Enter to start.\n"
+correct_prompt: .asciiz "CORRECT!\n"
+incorrect_prompt: .asciiz "INCORRECT\n"
+invalid_prompt: .asciiz "INVALID\n"
+game_done_prompt: .asciiz "All levels complete!\n"
 
 .text
 .globl display_level
 .globl print_bin_line
 .globl display_start_prompt
+.globl display_correct
+.globl display_incorrect
+.globl display_invalid
 
 # prints all incomplete lines for level top to bottom
 display_level:
@@ -110,6 +117,31 @@ display_start_prompt:
     syscall
     jr $ra
 
+
+display_correct:
+    li  $v0, 4
+    la  $a0, correct_prompt
+    syscall
+    jr $ra
+
+
+display_incorrect:
+    li  $v0, 4
+    la  $a0, incorrect_prompt
+    syscall
+    jr $ra
+
+display_invalid:
+    li  $v0, 4
+    la  $a0, invalid_prompt
+    syscall
+    jr $ra
+
+display_game_done:
+    li  $v0, 4
+    la  $a0, game_done_prompt
+    syscall
+    jr $ra
 
 # example level display
 # Level: 3
