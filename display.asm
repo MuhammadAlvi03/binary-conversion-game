@@ -1,4 +1,4 @@
-# displays what user needs to see
+# displays lines of each level
 .data
 blank_binary: .asciiz "_ _ _ _ _ _ _ _ | "
 blank_decimal: .asciiz "| _ \n"
@@ -19,8 +19,10 @@ game_done_prompt: .asciiz "All levels complete!\n"
 
 # prints all incomplete lines for level top to bottom
 display_level:
-    addi $sp, $sp, -4
+    addi $sp, $sp, -12
     sw  $ra, 0($sp)
+    sw  $s2, 4($sp)
+    sw  $s1, 8($sp)
 
     li  $v0, 4                  # print string syscall
     la  $a0, level_prompt       # $a0 = "Level: "
@@ -34,17 +36,15 @@ display_level:
     syscall
 
     la  $t0, line_count
-    lw  $t1, 0($t0)         # $t1 = line count
-    li  $t2, -1             # $t2 = i
+    lw  $s2, 0($t0)         # $s2 = line count
+    li  $s1, 0              # $s1 = i = 0
 
     display_level_loop:
-        addi $t2, $t2, 1                    # i++
-        beq $t2, $t1, display_level_done    # if i == line count, done
+        beq $s1, $s2, display_level_done    # if i == line count, done
 
-        move $a0, $t2                       # index in $a0 to call get_line function
-        jal get_line                        # gets attributes of line
-                                            # $v0 = VALUE, $v1 = MODE, $a1 = COMPLETED
-        bne $a1, $zero, display_level_loop  # if COMPLETED == 1, go to next line
+        move $a0, $s1                       # index in $a0 to call get_line function
+        jal get_line                        # $v0 = VALUE, $v1 = MODE, $a1 = COMPLETED
+        bne $a1, $zero, next_line           # if COMPLETED == 1, go to next line
         beq $v1, $zero, display_dec_to_bin  # if MODE == 0, go to dec to bin printer
 
         display_bin_to_dec:                 # MODE = 1, bin to dec
@@ -55,7 +55,7 @@ display_level:
             li  $v0, 4                      # print string syscall
             la  $a0, blank_decimal          # print blank
             syscall
-            j display_level_loop
+            j next_line
 
         display_dec_to_bin:                 # MODE = 0, dec to bin
             move $t3, $v0                   # $t3 = VALUE
@@ -65,15 +65,20 @@ display_level:
             li  $v0, 1                      # print int syscall
             move $a0, $t3
             syscall
-
             li $v0, 11
             li $a0, 10                      # ASCII code of '\n'
             syscall
+            j next_line
+
+        next_line:
+            addi $s1, $s1, 1                # i++
             j display_level_loop
-        
+
         display_level_done:
             lw  $ra, 0($sp)
-            addi $sp, $sp, 4
+            lw  $s2, 4($sp)
+            lw  $s1, 8($sp)
+            addi $sp, $sp, 12
             jr  $ra
 
 
@@ -150,4 +155,3 @@ display_game_done:
 # _ _ _ _ _ _ _ _ | 23
 
 # 1 1 1 1 1 0 0 1 | _       # active line
-
