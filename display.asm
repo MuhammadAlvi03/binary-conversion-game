@@ -3,7 +3,7 @@
 blank_binary: .asciiz "____ ____ |  "
 blank_decimal: .asciiz " | ___\n"
 level_prompt: .asciiz "Level: "
-start_prompt: .asciiz "Welcome to the Binary Conversion Game\nPress Enter to start.\n"
+start_prompt: .asciiz "\n------------------------------\n>>> Binary Conversion Game <<<\n------------------------------\nPress Enter to start.\n"
 correct_prompt: .asciiz "CORRECT!\n"
 incorrect_prompt: .asciiz "INCORRECT\n"
 invalid_prompt: .asciiz "INVALID\n"
