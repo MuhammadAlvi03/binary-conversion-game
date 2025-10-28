@@ -13,11 +13,11 @@ main:
     level_loop:
         move $a0, $s0           # $a0 = current level
         jal generate_level
-        jal display_level
 
     game_loop:
         jal check_level_complete       # $v0 = 1 if complete, 0 if incomplete
         bne $v0, $zero, level_done
+        jal display_level
 
         jal get_current_index           # $v0 = active index
         move $t0, $v0                   # $t0 = active index
@@ -29,9 +29,8 @@ main:
         beq $t2, $zero, mode_dec_to_bin
 
         mode_bin_to_dec:
-            jal get_input_int           
+            jal get_input_string           
             move $t3, $v0               # $t0 = user decimal input
-            jal clear_input_buffer
             
             move $a0, $t1               # $a0 = VALUE (expected correct value)
             jal int_to_binary           
@@ -43,7 +42,6 @@ main:
         mode_dec_to_bin:
             jal get_input_string        
             move $t3, $v0               # $t3 = address of user string input
-            jal clear_input_buffer
 
             move $a0, $t3               # $a0 = address of user string input
             move $a1, $t1               # $a1 = expected decimal value
@@ -60,17 +58,14 @@ main:
         handle_correct:
             jal display_correct
             jal set_line_complete               # set current line complete
-            jal display_level
             j game_loop
         
         handle_incorrect: 
             jal display_incorrect
-            jal display_level
             j game_loop
 
         handle_invalid:
             jal display_invalid
-            jal display_level
             j game_loop
 
 
