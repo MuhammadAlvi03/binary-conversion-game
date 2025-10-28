@@ -1,7 +1,7 @@
 # displays lines of each level
 .data
-blank_binary: .asciiz "_ _ _ _ _ _ _ _ | "
-blank_decimal: .asciiz "| _ \n"
+blank_binary: .asciiz "____ ____ |  "
+blank_decimal: .asciiz " | ___\n"
 level_prompt: .asciiz "Level: "
 start_prompt: .asciiz "Welcome to the Binary Conversion Game\nPress Enter to start.\n"
 correct_prompt: .asciiz "CORRECT!\n"
@@ -101,11 +101,15 @@ print_bin_line:
         li  $v0, 11                     # print char syscall
         move $a0, $t3                   # $a0 = string[i]
         syscall
-        li  $v0, 11
-        li  $a0, 32                     # ASCII code of ' '
-        syscall
+        
+        addi $t0, $t0, 1                # i++
+        beq  $t0, 4, print_space        # if i == 4, print space
+        j   print_bin_line_loop
 
-        addi $t0, $t0, 1
+    print_space:
+        li  $v0, 11                      # print char syscall
+        li  $a0, 32                      # ASCII for space
+        syscall
         j   print_bin_line_loop
 
     print_bin_done:
@@ -150,8 +154,7 @@ display_game_done:
 
 # example level display
 # Level: 3
-# _ _ _ _ _ _ _ _ | 225  
-# 1 1 1 1 1 1 1 1 | _ 
-# _ _ _ _ _ _ _ _ | 23
-
-# 1 1 1 1 1 0 0 1 | _       # active line
+# ____ ____ | 225
+# 1011 0001 | ___
+# ____ ____ | 23
+# 1111 1001 | ___        
