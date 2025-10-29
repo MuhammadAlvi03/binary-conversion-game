@@ -6,14 +6,6 @@ input_buffer:   .space 10   # 8 chars and '\n\0'
 .globl get_input_string
 .globl start_game
 
-# # reads user input as integer
-# # returns integer in $v0
-# get_input_int:
-#     li  $v0, 5      # read integer syscall
-#     syscall
-#     jr  $ra
-
-
 # reads user input as string
 # returns address of string in $v0
 get_input_string:
