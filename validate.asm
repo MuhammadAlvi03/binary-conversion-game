@@ -84,7 +84,7 @@ validate_decimal_input:
         addi $sp, $sp, 8         
         jr $ra
 
-        dec_invalid:
+    dec_invalid:
         li $v0, -1               # $v0 = -1 = invalid answer
         lw   $ra, 0($sp)         
         addi $sp, $sp, 8         
