@@ -5,3 +5,4 @@
 .include "level.asm"
 .include "display.asm"
 .include "validate.asm"
+.include "sound.asm"
