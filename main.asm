@@ -58,14 +58,17 @@ main:
         handle_correct:
             jal display_correct
             jal set_line_complete               # set current line complete
+            jal play_correct_sound            
             j game_loop
         
         handle_incorrect: 
             jal display_incorrect
+            jal play_incorrect_sound           
             j game_loop
 
         handle_invalid:
             jal display_invalid
+            jal play_invalid_sound
             j game_loop
 
 
