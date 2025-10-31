@@ -4,6 +4,7 @@
 .text
 .globl play_correct_sound
 .globl play_incorrect_sound
+.globl play_invalid_sound
 # $a0 = note frequency
 # $a1 = duration
 # $a2 = instrument
